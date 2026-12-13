@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title data-i18n="about.title">About Me</title>
+  <!-- Estilos de todo el sitio (un solo archivo) -->
+  <link rel="stylesheet" href="css/style.css?v=1">
+  <!-- Idiomas: se carga primero para traducir los textos marcados con data-i18n -->
+  <script src="js/i18n.js?v=1"></script>
+</head>
+
+<body class="sub" data-theme="about">
+  <!-- Cabecera: botón de tres líneas + menú (js/site.js lo abre y cierra) -->
+  <header>
+    <div class="menu-btn" role="button" aria-label="Menu">
+      <div class="btn-line"></div>
+      <div class="btn-line"></div>
+      <div class="btn-line"></div>
+    </div>
+    <nav class="menu">
+      <ul class="menu-nav">
+        <li class="nav-item">
+          <a href="index.html" class="nav-link" data-i18n="menu.home">Home</a>
+        </li>
+        <li class="nav-item">
+          <a href="work.html" class="nav-link" data-i18n="menu.work">My Work</a>
+        </li>
+        <li class="nav-item current">
+          <a href="about.html" class="nav-link" data-i18n="menu.about">About Me</a>
+        </li>
+        <li class="nav-item">
+          <a href="contact.html" class="nav-link" data-i18n="menu.contact">How To Reach Me</a>
+        </li>
+      </ul>
+    </nav>
+  </header>
+
+  <main id="about">
+    <h3 class="lg-heading">
+      <span data-i18n="about.h1a">About</span>
+      <span class="text-secondary" data-i18n="about.h1b">Me</span>
+    </h3>
+    <h4 class="sm-heading" data-i18n="about.sub">Let me tell you a few things...</h4>
+    <div class="about-info">
+      <!-- Foto redonda -->
+      <img src="img/portrait11.PNG" alt="Al Bor" class="bio-image">
+
+      <!-- Biografía -->
+      <div class="bio">
+        <h5 class="text-secondary" data-i18n="about.bio.label">BIO</h5>
+        <p data-i18n="about.bio.text">Since the pandemic in 2020/21 until today, I have been actively reengaging with various aspects of IT and primarily concentrating on IT systems integration. I am studying in Germany, which for me somehow presents a certain challenge, but since it's my passion, I am happy to pursue it. I dedicate at least 8 hours daily to practicing what I've learned and further deepening my understanding of upcoming topics.</p>
+      </div>
+
+      <!-- Tres tarjetas de texto -->
+      <article class="job job-1">
+        <h5 data-i18n="about.ai.tag">Full Stack Developer</h5>
+        <h6 data-i18n="about.ai.title">AI writes the code. You own the consequences.</h6>
+        <p data-i18n="about.ai.p1">AI assistants have changed how I build software. They draft boilerplate in seconds, explain an unfamiliar error and turn a vague idea into a first working version. For a full stack developer who juggles HTML, CSS, JavaScript, a server and a database, that is a real multiplier.</p>
+        <p data-i18n="about.ai.p2">But there are contradictions. The less you know, the more you need the AI, and the less able you are to judge what it gives you: a model sounds equally sure when it is wrong, and it can invent functions or write a login that works and is still insecure. When something breaks in production, nobody blames the assistant; the person who deployed it answers for it.</p>
+        <p data-i18n="about.ai.p3">That is why I use AI to learn: I ask it to explain, then rebuild it myself, read every line and test it. If I cannot explain it to someone else, I do not ship it.</p>
+      </article>
+      <article class="job job-2">
+        <h5 data-i18n="about.linux.tag">Linux &amp; Open Source</h5>
+        <h6 data-i18n="about.linux.title">Read the source, then trust the system</h6>
+        <p data-i18n="about.linux.p1">Almost everything that runs this very site is open source: Ubuntu, Nginx, SQLite and Node.js. Linux is where servers live, and the command line is the fastest way to understand them. A few lines of Bash can replace an hour of clicking, and every command teaches you why a system behaves the way it does.</p>
+        <p data-i18n="about.linux.p2">The real power of open source is that you are allowed to look inside. When something fails you can read the code, the logs and the documentation instead of guessing. The price is responsibility: updates, security patches and licenses are your job, and the best way to repay what you use is to report bugs, fix a typo in the docs or share what you learned.</p>
+      </article>
+      <article class="job job-3">
+        <h5 data-i18n="about.site.tag">This website</h5>
+        <h6 data-i18n="about.site.title">Why this website exists</h6>
+        <p data-i18n="about.site.p1">This website is my way of keeping my interest in IT development alive over time.</p>
+        <p data-i18n="about.site.p2">My list of projects is endless. I will post them one by one, each with basic documentation as a PDF and a more extensive, detailed version with backups.</p>
+        <p data-i18n="about.site.p3">I can share that documentation on request.</p>
+        <p data-i18n="about.site.p4">This is a personal, non-commercial website. I do not offer services or products here and I am not looking for work or clients. It only exists to introduce myself and share what I learn.</p>
+      </article>
+    </div>
+  </main>
+
+  <!-- Pie de página: copyright, enlace a privacidad y aclaración de que es un sitio personal -->
+  <footer id="main-footer">
+    Copyright &copy; 2026 &middot; <a href="privacy.html" data-i18n="footer.privacy">Privacy</a> &middot; <span data-i18n="footer.note">Personal website, non-commercial</span>
+  </footer>
+
+  <script src="js/site.js?v=1"></script>
+</body>
+
+</html>

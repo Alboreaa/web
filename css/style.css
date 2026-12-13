@@ -1,0 +1,573 @@
+/* ==========================================================================
+   style.css — ÚNICA hoja de estilos de todo el sitio (antes había 10 archivos).
+   Secciones:
+     1. Base: variables de color, cuerpo, enlaces, títulos
+     2. Botón de menú (tres líneas) y panel del menú
+     3. Selector de idioma (arriba a la derecha)
+     4. Indicador de carga (aro que gira) y giro del botón
+     5. Página de inicio (index): logo ALBOR, lema, iconos, reloj
+     6. Páginas interiores: fondo azul con cuadrícula, títulos, pie de página
+     7. About Me, My Work, Contacto y Privacidad
+     8. Móviles y pantallas pequeñas
+   Los colores principales se guardan en variables (:root) para cambiarlos en un solo sitio.
+   ========================================================================== */
+
+
+/* ==========================================================================
+   1. BASE
+   ========================================================================== */
+
+/* Paleta del sitio. Se usa con var(--nombre) en cualquier regla de este archivo. */
+:root {
+  --green: #6ced1c;       /* verde de la marca: solo la página de inicio */
+  --navy-1: #052342;      /* azul más oscuro (arriba del degradado y pie de página) */
+  --navy-2: #032a4c;
+  --navy-3: #033f6c;
+  --navy-4: #044474;      /* azul más claro (abajo del degradado) */
+  --sky: #7cb4d7;         /* azul claro: líneas, botones y detalles */
+  --accent: var(--green); /* color de acento de la página (cada página interior lo cambia) */
+}
+
+/* Cada página interior declara su acento en <body class="sub" data-theme="..."> */
+body[data-theme="about"]   { --accent: #2f95b0; }  /* azul petróleo */
+body[data-theme="work"]    { --accent: #ffb020; }  /* ámbar */
+body[data-theme="contact"] { --accent: #7cb4d7; }  /* azul claro */
+body[data-theme="privacy"] { --accent: #9fb4d0; }  /* azul grisáceo */
+
+/* Cuerpo de todas las páginas: texto blanco, tipografía del sistema, sin márgenes */
+body {
+  margin: 0;
+  background: #000;
+  color: #fff;
+  font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+  line-height: 1.5;
+}
+/* Nada debe salirse de la pantalla por los lados (evita el scroll horizontal en móviles) */
+html, body { max-width: 100%; overflow-x: hidden; }
+
+/* Enlaces sin subrayado y blancos (el pie de página los subraya, ver sección 6) */
+a { color: #fff; text-decoration: none; }
+
+/* Títulos: delgados y sin márgenes (cada sección ajusta los suyos) */
+h3, h4, h5 { margin: 0; font-weight: 100; }
+
+/* Contenedor principal de cada página */
+main {
+  position: relative;
+  min-height: 100vh;
+  padding: 4rem;
+  box-sizing: border-box;
+}
+
+
+/* ==========================================================================
+   2. MENÚ: botón de tres líneas + panel que se abre a la derecha
+   (js/site.js añade/quita las clases "show" y "close")
+   ========================================================================== */
+
+/* La cabecera es solo un contenedor: el botón y el menú son "fixed", así que no ocupa espacio */
+header { position: fixed; z-index: 2; width: 100%; }
+
+/* Botón: tres líneas blancas, sin fondo, siempre visibles en la esquina */
+.menu-btn {
+  position: fixed;
+  z-index: 3;
+  top: 23px; right: 23px;
+  padding: 12px 12px 7px;
+  cursor: pointer;
+  filter: drop-shadow(0 1px 3px rgba(0, 0, 0, .55));   /* sombra fina: se ven también sobre fondos claros */
+  transition: all .5s ease-out;
+}
+.menu-btn .btn-line {
+  width: 28px; height: 3px;
+  margin: 0 0 5px 0;
+  background: #fff;
+  transition: all .5s ease-out;
+}
+/* Con el menú abierto el botón gira 180° y las líneas forman una X */
+.menu-btn.close { transform: rotate(180deg); }
+.menu-btn.close .btn-line:nth-child(1) { transform: rotate(45deg) translate(5px, 5px); }
+.menu-btn.close .btn-line:nth-child(2) { opacity: 0; }
+.menu-btn.close .btn-line:nth-child(3) { transform: rotate(-45deg) translate(7px, -6px); }
+
+/* Capa del menú: invisible hasta que se abre */
+.menu { position: fixed; top: 0; width: 100%; visibility: hidden; }
+.menu.show { visibility: visible; }
+
+/* Panel de enlaces: mitad derecha de la pantalla, fondo azul oscuro translúcido con desenfoque
+   para que el texto se lea sobre cualquier página. Entra deslizándose desde arriba. */
+.menu-nav {
+  float: right;
+  width: 50%; height: 100vh;
+  margin: 0; padding: 0;
+  display: flex; flex-flow: column wrap; align-items: center; justify-content: center;
+  list-style: none;
+  background: rgba(3, 20, 40, .92);
+  -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+  transform: translate3d(0, -100%, 0);
+  transition: all .5s ease-out;
+}
+.menu-nav.show { transform: translate3d(0, 0, 0); }
+
+/* Cada enlace entra desde la derecha, uno tras otro (retraso escalonado) */
+.menu .nav-item { transform: translate3d(600px, 0, 0); transition: all .5s ease-out; }
+.menu .nav-item.show { transform: translate3d(0, 0, 0); }
+.nav-item:nth-child(1) { transition-delay: .1s; }
+.nav-item:nth-child(2) { transition-delay: .2s; }
+.nav-item:nth-child(3) { transition-delay: .3s; }
+.nav-item:nth-child(4) { transition-delay: .4s; }
+
+.menu .nav-link {
+  display: inline-block;
+  padding: 1rem 0;
+  font-size: 20px; font-weight: 100;
+  text-transform: uppercase;
+  transition: all .5s ease-out;
+}
+/* La página actual y el enlace bajo el ratón se colorean con el acento de la página */
+.menu .nav-item.current > a, .menu .nav-link:hover { color: var(--accent); }
+
+
+/* ==========================================================================
+   3. SELECTOR DE IDIOMA (lo crea js/i18n.js; va a la izquierda del botón de menú)
+   ========================================================================== */
+.lang-switch { position: fixed; z-index: 5; top: 31px; right: 88px; }
+
+/* Botón con el idioma actual ("ES ▾") */
+.lang-current {
+  display: flex; align-items: center; gap: 7px;
+  padding: 7px 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, .2);
+  background: rgba(0, 0, 0, .55);
+  -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px);
+  color: #fff;
+  font: 600 .74rem/1 "Segoe UI", Tahoma, sans-serif; letter-spacing: .08em;
+  cursor: pointer;
+  transition: border-color .2s;
+}
+.lang-current:hover, .lang-switch.open .lang-current { border-color: var(--accent); }
+
+/* Flechita ▾ dibujada con dos bordes; gira al abrir la lista */
+.caret {
+  width: 6px; height: 6px; margin-top: -3px;
+  border-right: 2px solid currentColor; border-bottom: 2px solid currentColor;
+  transform: rotate(45deg); transition: transform .2s;
+}
+.lang-switch.open .caret { transform: rotate(-135deg); margin-top: 2px; }
+
+/* Lista desplegable: oculta hasta que el selector tiene la clase "open" */
+.lang-list {
+  position: absolute; top: 100%; right: 0;
+  min-width: 150px; margin: 6px 0 0; padding: 4px;
+  list-style: none;
+  background: rgba(10, 10, 10, .92);
+  border: 1px solid rgba(255, 255, 255, .18); border-radius: 12px;
+  opacity: 0; visibility: hidden; transform: translateY(-6px);
+  transition: opacity .18s ease, transform .18s ease, visibility 0s .18s;
+}
+.lang-switch.open .lang-list { opacity: 1; visibility: visible; transform: none; transition-delay: 0s; }
+.lang-list button {
+  display: flex; align-items: baseline; gap: 10px;
+  width: 100%; padding: 8px 10px;
+  border: 0; border-radius: 8px;
+  background: transparent; color: #ddd;
+  font: inherit; font-size: .85rem; text-align: left; cursor: pointer;
+}
+.lang-list button b { width: 1.8em; font-size: .72rem; letter-spacing: .08em; color: var(--accent); }
+.lang-list button:hover, .lang-list button:focus-visible { background: rgba(255, 255, 255, .1); outline: none; }
+.lang-list li[aria-selected="true"] button { background: rgba(255, 255, 255, .16); }
+
+
+/* ==========================================================================
+   4. ANIMACIONES CORTAS: indicador de carga y giro del botón de menú
+   ========================================================================== */
+
+/* Aro que gira en el centro mientras carga la página. Es un pseudo-elemento de <html>:
+   no necesita HTML. js/site.js añade la clase "ui-ready" cuando todo está listo y se desvanece. */
+html::after {
+  content: "";
+  position: fixed; left: 50%; top: 50%;
+  width: 30px; height: 30px; margin: -15px 0 0 -15px;
+  border-radius: 50%;
+  border: 3px solid rgba(255, 255, 255, .18);
+  border-top-color: var(--accent);
+  z-index: 9999; pointer-events: none;
+  animation: spin .8s linear infinite;
+  transition: opacity .25s ease, visibility 0s;
+}
+html.ui-ready::after { opacity: 0; visibility: hidden; transition: opacity .25s ease, visibility 0s .25s; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* Cada 20 s el botón de menú da una vuelta de 400 ms (solo adorno; no abre el menú) */
+.menu-btn.ui-spin { animation: btn-spin .4s ease-in-out; }
+.menu-btn.ui-spin .btn-line { animation: line-flash .4s ease-in-out; }
+@keyframes btn-spin { to { transform: rotate(360deg); } }
+@keyframes line-flash { 50% { background: var(--accent); } }
+
+/* Quien prefiere menos movimiento: sin giros */
+@media (prefers-reduced-motion: reduce) {
+  html::after { animation-duration: 2s; }
+  .menu-btn.ui-spin, .menu-btn.ui-spin .btn-line { animation: none; }
+}
+
+
+/* ==========================================================================
+   5. PÁGINA DE INICIO (index.html)
+   ========================================================================== */
+
+/* Fondo: foto según la hora del día (la pone js/home.js); aparece suavemente al cargar */
+body#home-page {
+  background-color: #000;
+  background-size: cover;
+  background-attachment: fixed;
+  animation: fade-in 1s ease;
+}
+@keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+
+main#home {
+  overflow: hidden;
+  padding-left: clamp(1rem, 5vw, 4rem);
+  padding-right: clamp(1rem, 5vw, 4rem);
+}
+
+/* Logo ALBOR: texto + símbolo en una misma fila (flex), así nunca se pisan.
+   Al hacer clic en el símbolo, js/home.js lo hace saltar por encima del texto hasta la izquierda
+   (calcula --ico-dx, --txt-dx y --ico-hop); otro clic lo devuelve a la derecha. */
+#alborico { display: flex; align-items: center; gap: 12px; width: max-content; max-width: 100%; }
+#alborico a { order: 1; transition: transform .48s cubic-bezier(.65, 0, .35, 1) .16s; }               /* texto */
+#alborico #ico {                                                                                      /* símbolo */
+  order: 2; flex: none; cursor: pointer;
+  transition: translate .48s cubic-bezier(.65, 0, .35, 1) .16s, scale .2s ease;
+}
+#alborico #ico:hover { scale: 1.08; }
+#alborico.logo-swapped #ico { translate: var(--ico-dx, 0) 0; }
+#alborico.logo-swapped a { transform: translateX(var(--txt-dx, 0)); }
+#alborico.logo-moving #ico { animation: ico-hop .8s ease-in-out; }       /* sube, cruza, baja */
+@keyframes ico-hop { 20%, 80% { transform: translateY(calc(-1 * var(--ico-hop, 72px))); } }
+#alborico.logo-nomotion #ico, #alborico.logo-nomotion a { transition: none; }   /* recolocar sin animar */
+
+.lg-titulo { margin: 0; font-size: 4rem; color: #fff; }
+.titulo-apellido { color: var(--green); }
+
+/* Lema: franja semitransparente debajo del logo */
+.titulo-largo {
+  max-width: 100%;
+  margin-bottom: 2%;
+  padding: .2rem 3rem;
+  background: rgba(34, 31, 31, .4);
+  font-size: 13pt;
+  overflow-wrap: anywhere;
+}
+
+/* Iconos de redes: son máscaras de las imágenes de img/icons/ pintadas con el color del texto
+   (así cambian a verde con el ratón). Iconos: Font Awesome Free, licencia CC BY 4.0.
+   Se usan en local: no se carga nada de servidores externos. */
+.ico {
+  display: inline-block; width: 2em; height: 2em; vertical-align: middle;
+  background-color: currentColor;
+  -webkit-mask: var(--ico) center / contain no-repeat; mask: var(--ico) center / contain no-repeat;
+}
+.ico-github   { --ico: url("../img/icons/github.svg"); }
+.ico-linkedin { --ico: url("../img/icons/linkedin.svg"); }
+.ico-twitter  { --ico: url("../img/icons/twitter.svg"); }
+.ico-facebook { --ico: url("../img/icons/facebook.svg"); }
+
+#icons { margin: 1rem 0; }
+#icons a { padding: .4rem; color: #fff; transition: all .5s ease-out; }
+#icons a:hover { color: var(--green); }
+
+/* Reloj digital abajo a la derecha (sin marco ni fondo): hora, AM/PM pequeño y el saludo debajo.
+   Lo escribe js/home.js. flex-direction: column-reverse porque en el HTML el saludo va primero. */
+#clock-card {
+  position: fixed; z-index: 4; right: 35px; bottom: 30px;
+  display: flex; flex-direction: column-reverse; align-items: flex-end;
+  text-align: right;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, .6);   /* legible sobre cualquier foto */
+  cursor: default;
+}
+#clock-card #time { font: 500 1.45rem/1.1 "Segoe UI", Tahoma, sans-serif; font-variant-numeric: tabular-nums; letter-spacing: .03em; }
+#clock-card .ampm { margin-left: .35em; font-size: .6rem; font-weight: 600; letter-spacing: .1em; vertical-align: .55em; opacity: .85; }
+#clock-card #greeting { font-size: .85rem; font-weight: 300; letter-spacing: .04em; opacity: .9; }
+
+/* Mensaje "Wow, estás en <País>" al pasar el ratón: SOLO texto, sin fondo ni marco.
+   Una sombra oscura suave mantiene el texto legible sobre cualquier foto. */
+.clock-tip {
+  position: absolute; right: 0; bottom: 100%; margin-bottom: 8px;
+  white-space: nowrap;
+  font-size: .9rem;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, .9), 0 0 10px rgba(0, 0, 0, .7);
+  opacity: 0; transform: translateY(4px); pointer-events: none;
+  transition: opacity .2s ease, transform .2s ease;
+}
+.clock-tip.show { opacity: 1; transform: none; }
+
+/* Enlace discreto al aviso de privacidad, abajo a la izquierda */
+#privacy-link {
+  position: fixed; z-index: 4; left: 14px; bottom: 14px;
+  font-size: .75rem; opacity: .75; text-decoration: underline;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, .7);
+}
+#privacy-link:hover { opacity: 1; }
+
+
+/* ==========================================================================
+   6. PÁGINAS INTERIORES (About, Work, Contact, Privacy): body class="sub"
+   ========================================================================== */
+
+/* Fondo: cuadrícula tenue + resplandor arriba a la derecha + degradado de azul marino
+   a un azul más claro. Todo en una sola propiedad "background" (de arriba hacia abajo). */
+body.sub {
+  background:
+    linear-gradient(rgba(124, 180, 215, .07) 1px, transparent 1px) 0 0 / 44px 44px,        /* líneas horizontales */
+    linear-gradient(90deg, rgba(124, 180, 215, .07) 1px, transparent 1px) 0 0 / 44px 44px, /* líneas verticales */
+    radial-gradient(900px 520px at 88% -6%, rgba(10, 90, 147, .55), transparent 62%),       /* resplandor */
+    linear-gradient(180deg, var(--navy-1) 0%, var(--navy-2) 38%, var(--navy-3) 72%, var(--navy-4) 100%);
+  background-attachment: fixed;
+}
+html:has(body.sub) { background: var(--navy-3); }   /* por si el navegador "rebota" al hacer scroll */
+
+/* Título grande "About Me": la segunda palabra lleva el color de acento */
+.lg-heading { margin: 0 0 .2rem; font-size: 3rem; font-weight: 300; line-height: 1.15; }
+.text-secondary { color: var(--accent); }
+.sm-heading { margin: 0 0 2rem; font-size: 1.15rem; font-weight: 300; color: #b9b9b9; }
+
+/* Pie de página: franja azul con el copyright y el enlace a privacidad */
+#main-footer {
+  height: 60px; padding: 1rem; box-sizing: border-box;
+  text-align: center;
+  background: rgba(5, 35, 66, .75);
+  border-top: 1px solid rgba(124, 180, 215, .35);
+}
+#main-footer a { text-decoration: underline; }
+#main-footer a:hover { color: var(--sky); }
+
+/* Botones (usados en My Work): gris claro / negro, y acento al pasar el ratón */
+.btn-light, .btn-dark { display: block; padding: .5rem 1rem; margin-bottom: .3rem; }
+.btn-light { background: #c4c4c4; color: #333; }
+.btn-dark { background: #000; color: #fff; }
+.btn-light:hover, .btn-dark:hover { background: var(--accent); color: #000; }
+
+
+/* ==========================================================================
+   7. CONTENIDO DE CADA PÁGINA
+   ========================================================================== */
+
+/* ---- About Me: foto + biografía arriba y tarjetas debajo, en cuadrícula de 2 columnas ---- */
+.about-info { display: grid; grid-template-columns: repeat(2, 1fr); grid-gap: 1.2rem; align-items: stretch; }
+.bio-image {
+  grid-column: 1; justify-self: center; align-self: center;
+  width: 200px; height: 200px; object-fit: cover;     /* la foto es cuadrada: así no se deforma */
+  border-radius: 50%; border: 3px solid var(--sky);
+}
+.bio { align-self: center; font-size: 1.15rem; line-height: 1.7; text-align: left; }
+.bio h5 { margin: 0 0 .4rem; font-size: .8rem; font-weight: 600; letter-spacing: .18em; }
+
+/* Tarjetas de texto ("job"): cada una tiene su color superior (--jc) */
+.job {
+  --jc: var(--accent);
+  padding: 1.6rem 1.7rem;
+  text-align: left;
+  background: rgba(5, 35, 66, .72);
+  border: 1px solid rgba(124, 180, 215, .35); border-top: 4px solid var(--jc);
+  border-radius: 10px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, .22);
+}
+.job-1 { --jc: #3fb0cc; }
+.job-2 { --jc: #34d399; }
+.job-3 { --jc: #fbbf24; }
+.job h5 { margin: 0 0 .3rem; font-size: .78rem; font-weight: 600; letter-spacing: .16em; text-transform: uppercase; color: var(--jc); }
+.job h6 { margin: 0 0 1rem; font-size: 1.45rem; font-weight: 400; line-height: 1.25; }
+.job p { margin: 0 0 .9rem; font-size: 1rem; line-height: 1.7; color: #e6eef7; }
+.job p:last-child { margin-bottom: 0; }
+
+/* ---- My Work: casos de estudio (PDF) ---- */
+.cases-title { margin: 2.4rem 0 .4rem; font-size: 1.5rem; font-weight: 400; color: var(--accent); }
+.cases-title.more { margin-top: 2.8rem; }
+.cases-lead { margin: 0 0 1.4rem; color: #bdbdbd; }
+.cases-lead em { color: #8d8d8d; }
+.case-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 1.2rem; }
+.case {
+  --c: 255, 176, 32;                      /* color propio de cada caso, en formato R, G, B */
+  display: flex; flex-direction: column; overflow: hidden;
+  text-align: left;
+  background: rgba(5, 35, 66, .7);
+  border: 1px solid rgba(124, 180, 215, .35); border-top: 4px solid rgb(var(--c));
+  border-radius: 10px;
+}
+.case:nth-child(2) { --c: 45, 212, 191; }
+.case:nth-child(3) { --c: 47, 149, 176; }
+.case-thumb { display: block; aspect-ratio: 16 / 10; overflow: hidden; background: #fff; }
+.case-thumb img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: top; transition: transform .4s; }
+.case-thumb:hover img { transform: scale(1.04); }
+.case-body { display: flex; flex-direction: column; flex: 1; gap: .6rem; padding: 1.1rem 1.2rem 1.3rem; }
+.case-body h5 { margin: 0; font-size: 1.1rem; font-weight: 600; line-height: 1.3; }
+.case-body p { flex: 1; margin: 0 0 .4rem; font-size: .93rem; line-height: 1.55; color: #c8c8c8; }
+.case-body .btn-light { margin-top: auto; text-align: center; font-weight: 600; border-radius: 6px; background: rgb(var(--c)); color: #101010; }
+
+/* Proyectos "próximamente": cuadrícula de imágenes (3 columnas; cambia en pantallas pequeñas) */
+.projects { display: grid; grid-gap: .7rem; grid-template-columns: repeat(3, 1fr); }
+.projects img { width: 100%; border: 3px solid #fff; }
+.projects img:hover { opacity: .5; border-color: var(--accent); transition: all .5s ease-out; }
+@media (min-width: 1171px) { .projects { grid-template-columns: repeat(4, 1fr); } }
+
+/* ---- Contacto: tarjeta del correo + tarjeta de redes ---- */
+.contact-lead { max-width: 640px; margin: 0 0 1.6rem; color: #d6e4f2; line-height: 1.6; }
+.mail-card, .c-card { max-width: 760px; margin-bottom: 1.4rem; box-sizing: border-box; }
+.mail-card {
+  padding: 1.6rem 1.8rem;
+  background: linear-gradient(135deg, rgba(10, 90, 147, .55), rgba(5, 35, 66, .75));
+  border: 1px solid rgba(124, 180, 215, .5); border-radius: 14px;
+  box-shadow: 0 14px 40px rgba(3, 42, 76, .35);
+}
+.mail-label { display: block; margin-bottom: .3rem; font-size: .8rem; letter-spacing: .12em; text-transform: uppercase; color: var(--sky); }
+.mail-addr { display: block; margin-bottom: 1rem; font-size: clamp(1.25rem, 4.6vw, 2.1rem); overflow-wrap: anywhere; }
+.mail-addr:hover { color: var(--sky); }
+.mail-actions { display: flex; flex-wrap: wrap; gap: .7rem; }
+.c-btn {                                    /* botón con borde (también lo usa <button>) */
+  padding: .55rem 1.1rem;
+  border: 1px solid var(--sky); border-radius: 8px;
+  background: transparent; color: #fff;
+  font: inherit; font-size: .95rem; cursor: pointer;
+  transition: background .2s, color .2s;
+}
+.c-btn:hover { background: var(--sky); color: var(--navy-2); }
+.c-btn-main { background: var(--sky); color: var(--navy-2); }     /* botón principal: relleno */
+.c-btn-main:hover { background: #fff; }
+.c-card {
+  padding: 1.3rem 1.5rem;
+  background: rgba(5, 35, 66, .7);
+  border: 1px solid rgba(124, 180, 215, .35); border-top: 4px solid #34d399;
+  border-radius: 12px;
+}
+.c-card h5 { margin: 0 0 .5rem; font-size: 1.15rem; font-weight: 500; }
+.c-card p { margin: 0 0 1rem; font-size: .95rem; line-height: 1.5; color: #d6e4f2; }
+.soc-row { display: flex; gap: 1.3rem; }
+.soc-row a { transition: color .2s, transform .2s; }
+.soc-row a:hover { color: var(--sky); transform: translateY(-2px); }
+
+/* ---- Privacidad: tarjeta de texto ---- */
+.legal {
+  max-width: 760px; margin: 0 auto; box-sizing: border-box;
+  padding: 2rem 2rem 2.2rem; text-align: left;
+  background: rgba(5, 35, 66, .72);
+  border: 1px solid rgba(124, 180, 215, .35); border-radius: 14px;
+}
+.legal h1 { margin: 0 0 1rem; font-size: 2rem; font-weight: 300; }
+.legal h2 { margin: 1.6rem 0 .4rem; font-size: 1.1rem; font-weight: 500; color: var(--sky); }
+.legal p, .legal li { line-height: 1.65; color: #e6eef7; }
+.legal ul { padding-left: 1.2rem; }
+.legal a { text-decoration: underline; color: var(--sky); }
+.todo { padding: 0 .35rem; border-radius: 4px; background: #fde68a; color: #422006; }   /* marcador "rellena esto" */
+.draft-note { padding: .7rem 1rem; border: 1px solid rgba(251, 191, 36, .5); border-radius: 8px; background: rgba(251, 191, 36, .1); color: #fde68a; font-size: .9rem; }
+
+
+/* ==========================================================================
+   8. MÓVILES Y PANTALLAS PEQUEÑAS
+   ========================================================================== */
+
+/* Tablets y móviles (hasta 768 px): contenido centrado en el index, 2 columnas de proyectos */
+@media (max-width: 768px) {
+  #home-page main { text-align: center; }
+  #alborico { margin: 30px auto 0; }              /* logo centrado */
+  .lg-titulo { line-height: 1; margin-bottom: 1rem; }
+  .projects { grid-template-columns: repeat(2, 1fr); }
+}
+
+/* Móviles (hasta 700 px): selector y botón más pegados a la esquina; deja sitio arriba al contenido */
+@media (max-width: 700px) {
+  .menu-btn { top: 10px; right: 10px; }
+  .menu-nav { width: 62%; }                       /* panel del menú algo más ancho para que quepan los textos */
+  .lang-switch { top: 17px; right: 72px; }
+  body.sub main { padding-top: 4.6rem; }
+  .lg-heading { font-size: 2.1rem; }
+  .about-info { grid-template-columns: 1fr; }     /* About: una sola columna */
+  #clock-card { right: 20px; bottom: 56px; }
+  #clock-card #time { font-size: 1.25rem; }
+}
+
+/* Móviles pequeños (hasta 500 px) */
+@media (max-width: 500px) {
+  main { padding: 2rem; }
+  body.sub main { padding-top: 4.6rem; }
+  .projects { grid-template-columns: 1fr; }
+  .legal { padding: 1.4rem 1.2rem; }
+}
+@media (max-width: 400px) {
+  .lg-titulo { font-size: 3.2rem; }
+}
+
+/* Pantallas bajas (móvil en horizontal): menos aire arriba y abajo en el index */
+@media (max-height: 520px) {
+  main#home { min-height: 0; padding-top: 1.2rem; padding-bottom: 5rem; }
+  .lg-titulo { font-size: 2.6rem; }
+  #alborico { margin-top: 0; }
+  #clock-card { bottom: 14px; }
+}
+
+/* Pantallas muy grandes: más margen lateral en el index */
+@media (min-width: 1800px) { main#home { padding-left: 8vw; padding-right: 8vw; } }
+
+
+/* ==========================================================================
+   9. EFECTOS DEL HOME (solo index.html): red animada, terminal, letras, cursor
+   Todo se desactiva con "prefers-reduced-motion" (ver al final de esta sección).
+   ========================================================================== */
+
+/* Lienzo de la red de puntos: ocupa toda la pantalla, detrás del contenido y sin bloquear clics */
+#net { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
+main#home { z-index: 1; }
+
+/* Letras del logo: js/home.js envuelve cada letra en <span class="ch">; entran subiendo, una tras otra */
+.ch { display: inline-block; animation: letter-rise .8s cubic-bezier(.2, .8, .2, 1) both; animation-delay: calc(var(--i) * 90ms + 250ms); }
+@keyframes letter-rise { from { opacity: 0; transform: translateY(.6em) rotate(6deg); filter: blur(6px); } }
+
+/* Lema, iconos y terminal entran con un pequeño retraso para que la página "se arme" poco a poco */
+.titulo-largo { animation: slide-up .8s ease both .9s; }
+#icons a { display: inline-block; animation: slide-up .6s ease both; }          /* inline-block: necesario para poder moverlos */
+#icons a:nth-child(1) { animation-delay: 1.05s; } #icons a:nth-child(2) { animation-delay: 1.15s; }
+#icons a:nth-child(3) { animation-delay: 1.25s; } #icons a:nth-child(4) { animation-delay: 1.35s; }
+#terminal { animation: slide-up .9s ease both 1.5s; }
+@keyframes slide-up { from { opacity: 0; transform: translateY(24px); } }
+
+/* Terminal: tarjeta de cristal azul oscuro (traslúcida con desenfoque) con tipografía de código */
+#terminal {
+  max-width: 560px; margin-top: 1.6rem; text-align: left;
+  border: 1px solid rgba(124, 180, 215, .45); border-radius: 12px; overflow: hidden;
+  background: rgba(3, 20, 40, .62);
+  -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+  box-shadow: 0 18px 50px rgba(0, 0, 0, .35);
+  font-family: "Cascadia Mono", Consolas, "DejaVu Sans Mono", monospace;
+}
+.term-bar { display: flex; align-items: center; gap: 6px; padding: .5rem .8rem; background: rgba(124, 180, 215, .14); font-size: .75rem; color: #cfe3f3; }
+.term-bar i { width: 10px; height: 10px; border-radius: 50%; background: #5aa0d6; }    /* los tres puntitos de la ventana */
+.term-bar i:nth-child(2) { background: #fbbf24; }
+.term-bar i:nth-child(3) { background: var(--green); }
+.term-bar span { margin-left: .6rem; }
+.term-body { min-height: 9.5rem; padding: .9rem 1rem 1rem; font-size: .9rem; line-height: 1.7; }
+.term-body .t-cmd { color: #fff; }
+.term-body .t-prompt { color: var(--green); }                       /* "$" en verde */
+.term-body .t-out { margin: 0 0 .5rem; color: #b9d4ea; animation: slide-up .4s ease both; }
+.term-body .t-out b { color: #fbbf24; font-weight: 400; }
+.term-body .t-caret { display: inline-block; width: .55em; height: 1.05em; margin-left: 2px; vertical-align: -.15em; background: var(--green); animation: blink 1s steps(1) infinite; }
+@keyframes blink { 50% { opacity: 0; } }
+
+/* Iconos: se acercan un poco al ratón (js/effects.js escribe el desplazamiento) */
+#icons a { transition: color .5s ease-out, translate .25s ease-out; }
+
+/* Cursor decorativo: punto exacto + aro que lo sigue con retraso; el aro crece sobre enlaces */
+#cursor-dot, #cursor-ring { position: fixed; z-index: 10000; left: 0; top: 0; pointer-events: none; opacity: 0; border-radius: 50%; transition: opacity .3s; }
+#cursor-dot { width: 6px; height: 6px; margin: -3px 0 0 -3px; background: var(--green); }
+#cursor-ring { width: 38px; height: 38px; margin: -19px 0 0 -19px; border: 1.5px solid rgba(255, 255, 255, .7); transition: opacity .3s, width .25s, height .25s, margin .25s, border-color .25s, background .25s; }
+body.cursor-on #cursor-dot, body.cursor-on #cursor-ring { opacity: 1; }
+#cursor-ring.hot { width: 64px; height: 64px; margin: -32px 0 0 -32px; border-color: var(--green); background: rgba(108, 237, 28, .1); }
+@media (hover: none), (pointer: coarse) { #cursor-dot, #cursor-ring { display: none; }  }   /* en pantallas táctiles no hay cursor */
+
+/* Móvil: terminal a lo ancho y algo más compacta */
+@media (max-width: 700px) { #terminal { margin-left: auto; margin-right: auto; } .term-body { font-size: .8rem; min-height: 8.5rem; } }
+
+/* Sin animaciones para quien prefiere menos movimiento: todo aparece de golpe */
+@media (prefers-reduced-motion: reduce) {
+  .ch, .titulo-largo, #icons a, #terminal, .term-body .t-out { animation: none; }
+  .term-body .t-caret { animation: none; }
+}
