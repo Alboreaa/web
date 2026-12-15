@@ -39,6 +39,8 @@
  "work.case2.desc": "Apache jako reverse proxy i load balancer przed dwoma serwerami WWW Node.js (porty 8081 i 8082) na Ubuntu Server w Hyper-V, wraz z testem awarii.",
  "work.case3.title": "Mieszana sieć Windows i Linux dla kliniki weterynaryjnej",
  "work.case3.desc": "Wspólne usługi sieciowe dla kliniki z komputerami Windows i Linux: DHCP, DNS, udostępnianie plików przez NFS i Samba oraz DFS.",
+ "work.case4.title": "LocoNet OS: samodzielny intranet z wiki i mapami offline",
+ "work.case4.desc": "Domowy serwer działający bez internetu: Wikipedia offline, mapy czterech krajów z wyszukiwaniem adresów, muzyka i pliki, wszystko za jednym Nginx i uruchamiane przez Docker Compose.",
  "work.more.h": "Kolejne projekty w drodze",
  "work.item.presentation": "Prezentacja",
  "work.item.project": "Projekt",
